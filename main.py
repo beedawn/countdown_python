@@ -29,6 +29,35 @@ def validate_entry(max_length):
         return(new_value.isdigit() or new_value == "") and len(new_value) <= max_length
     return validator
 
+
+
+
+def edit_screen(tk, root, day_var, month_var, year_var, edit_var):
+    tk_root = (tk, root) 
+    edit_field(tk_root, "Day", day_var,0, 2)
+    edit_field(tk_root, "Month", month_var, 1, 2)
+    edit_field(tk_root, "Year", year_var, 2, 4)
+    # edit_field(tk_root, "Update Interval", time_var, 3, 6)
+    checkbox(root, edit_var) 
+
+def display_countdown(tk, root, day_var, month_var, year_var, edit_var, time_var ):
+    now = datetime.now()
+    safe_year = safe_int_conversion(year_var.get())
+    safe_month = safe_int_conversion(month_var.get())
+    safe_day = safe_int_conversion(day_var.get())
+    safe_time = safe_int_conversion(time_var.get())
+    minutes = 0
+    seconds = 0
+    countdown = datetime(safe_year, safe_month, safe_day, minutes, seconds)
+    total = countdown - now
+    time_no_second_decimal = str(total).split(".")[0]
+    tk.Label(root, text=time_no_second_decimal).grid(column=0, row=0)
+    checkbox(root, edit_var)
+    root.after(safe_time, toggle_edit)
+
+
+
+
 if __name__ == "__main__":
 
     root = tk.Tk()
@@ -45,19 +74,9 @@ if __name__ == "__main__":
             widget.grid_forget()
        
         if edit_var.get():
-            tk_root = (tk, root) 
-            edit_field(tk_root, "Day", day_var,0, 2)
-            edit_field(tk_root, "Month", month_var, 1, 2)
-            edit_field(tk_root, "Year", year_var, 2, 4)
-           # edit_field(tk_root, "Update Interval", time_var, 3, 6)
-            checkbox(root, edit_var)
+            edit_screen(tk, root, day_var, month_var, year_var, edit_var) 
         else:
-            now= datetime.now()
-            countdown = datetime(safe_int_conversion(year_var.get()), safe_int_conversion(month_var.get()), safe_int_conversion(day_var.get()),0,0)
-            total = countdown-now
-            tk.Label(root, text=str(total).split(".")[0]).grid(column=0, row=0)
-            checkbox(root, edit_var)
-            root.after(safe_int_conversion(time_var.get()), toggle_edit)
+            display_countdown(tk, root, day_var, month_var, year_var, edit_var, time_var)
     toggle_edit()
     root.mainloop()
 
